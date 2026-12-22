@@ -1,5 +1,7 @@
 // Single source of truth for selling "Lose Fat in 6 Months"
-// Edit these values anytime to update pricing, checkout links, or branding site-wide.
+// US / Global visitors default to USD ($3.99 on Gumroad).
+// Visitors located in India automatically switch to INR (₹399 on SuperProfile).
+// Manual toggle and URL parameter (?region=usd or ?region=inr) override auto-detection.
 
 window.PRODUCT_CONFIG = {
   title: "Lose Fat in 6 Months",
@@ -7,27 +9,44 @@ window.PRODUCT_CONFIG = {
   coachName: "Your Coach",
   brandTagline: "Eat smart • Train right • Sleep well • Stay consistent",
 
-  // Pricing matched to live SuperProfile checkout page
-  price: 399,
-  currency: "INR",
-  currencySymbol: "₹",
-  priceFormatted: "₹399",
+  // Default region (shown to Meta Ads crawlers, SEO, US, and global visitors)
+  defaultRegion: "usd",
+  autoDetectLocation: true,
+
+  // Active fallback values (populated dynamically on load by app.js)
+  price: 3.99,
+  currency: "USD",
+  currencySymbol: "$",
+  priceFormatted: "$3.99",
   billingNote: "One-time payment. Instant PDF download.",
+  checkoutUrl: "https://factabhi.gumroad.com/l/lose_fat_6_months",
+  checkoutProviderName: "Gumroad",
 
-  // Connect your live payment processor URL here to start collecting payments immediately:
-  // Examples:
-  //   Stripe Payment Link: "https://buy.stripe.com/your_link"
-  //   Gumroad:             "https://yourname.gumroad.com/l/lose-fat-6-months"
-  //   Lemon Squeezy:       "https://yourstore.lemonsqueezy.com/checkout/buy/your_id"
-  //   Razorpay:            "https://rzp.io/l/your_link"
-  // Leave empty ("") to show the built-in interactive order preview & setup guide modal.
-  checkoutUrl: "https://superprofile.bio/vp/get_your_shap_now",
-  checkoutProviderName: "SuperProfile",
+  regions: {
+    usd: {
+      code: "usd",
+      label: "US / Global ($3.99)",
+      price: 3.99,
+      currency: "USD",
+      currencySymbol: "$",
+      priceFormatted: "$3.99",
+      checkoutUrl: "https://factabhi.gumroad.com/l/lose_fat_6_months",
+      checkoutProviderName: "Gumroad"
+    },
+    inr: {
+      code: "inr",
+      label: "India (₹399)",
+      price: 399,
+      currency: "INR",
+      currencySymbol: "₹",
+      priceFormatted: "₹399",
+      checkoutUrl: "https://superprofile.bio/vp/get_your_shap_now",
+      checkoutProviderName: "SuperProfile"
+    }
+  },
 
-  // Optional support email (leave blank if not ready yet)
   supportEmail: "",
 
-  // Product specs (verified from the 78-page PDF)
   specs: {
     pages: 78,
     weeks: 26,

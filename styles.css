@@ -1040,6 +1040,15 @@ p {
               box-shadow var(--dur-fast) var(--ease-out);
 }
 
+.seg-toggle--sm {
+  padding: 3px;
+}
+
+.seg-toggle--sm .seg-btn {
+  padding: 5px 11px;
+  font-size: 0.76rem;
+}
+
 .seg-btn.is-active {
   background: var(--teal-brand);
   color: #FFFFFF;
@@ -1335,6 +1344,44 @@ p {
   font-size: 0.8rem;
   color: var(--ink-on-dark-soft);
   line-height: 1.5;
+}
+
+/* Region / Currency Switcher (US $3.99 Gumroad vs India ₹399 SuperProfile) */
+.region-switch {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--r-pill);
+  padding: 3px;
+  gap: 3px;
+  margin-bottom: var(--s-4);
+  width: 100%;
+}
+
+.region-switch--footer {
+  width: auto;
+  margin-bottom: 0;
+}
+
+.region-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-on-dark-soft);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.region-btn.is-active {
+  background: #FFFFFF;
+  color: var(--teal-brand);
 }
 
 /* ==========================================================================

@@ -46,7 +46,7 @@
       </nav>
 
       <div class="nav-actions">
-        <button type="button" class="btn btn--primary btn--sm" data-buy><span>Get Guide (<span data-cfg-price>₹399</span>)</span></button>
+        <button type="button" class="btn btn--primary btn--sm" data-buy><span>Get Guide (<span data-cfg-price>$3.99</span>)</span></button>
         <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="3" y1="7" x2="21" y2="7"></line>
@@ -65,7 +65,7 @@
     <a href="#exercises">8-Movement Library</a>
     <a href="#food-guide">Global Food Guide</a>
     <a href="#trackers">Printable Trackers</a>
-    <button type="button" class="btn btn--primary" data-buy><span>Get the PDF (<span data-cfg-price>₹399</span>)</span></button>
+    <button type="button" class="btn btn--primary" data-buy><span>Get the PDF (<span data-cfg-price>$3.99</span>)</span></button>
   </div>
 
   <main>
@@ -74,9 +74,9 @@
       <div class="wrap">
         <span class="kicker">The Complete Product Breakdown</span>
         <h1>Inside the 78-page transformation system</h1>
-        <p>Browse every chapter, preview the Home and Gym training phases, check the 8 fundamental movement patterns, and search the Global Food Guide before downloading the complete printable PDF for <strong data-cfg-price style="color: var(--orange);">₹399</strong>.</p>
+        <p>Browse every chapter, preview the Home and Gym training phases, check the 8 fundamental movement patterns, and search the Global Food Guide before downloading the complete printable PDF for <strong data-cfg-price style="color: var(--orange);">$3.99</strong>.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s-5);">
-          <button type="button" class="btn btn--primary" data-buy><span>Download Complete PDF (<span data-cfg-price>₹399</span>)</span></button>
+          <button type="button" class="btn btn--primary" data-buy><span>Download Complete PDF (<span data-cfg-price>$3.99</span>)</span></button>
           <a href="index.html#calculator" class="btn btn--secondary">Open Calorie Calculator</a>
         </div>
       </div>
@@ -324,7 +324,7 @@
         <div style="text-align: center; margin-top: var(--s-7);">
           <h2 style="font-size: var(--t-2xl); margin-bottom: var(--s-3);">Ready to print your trackers and start Week 1?</h2>
           <p style="color: var(--ink-soft); margin-bottom: var(--s-5);">Get the complete 78-page PDF edition, including Appendices A to J and your Completion Certificate.</p>
-          <button type="button" class="btn btn--primary btn--lg" data-buy><span>Get Complete Guide (<span data-cfg-price>₹399</span>)</span></button>
+          <button type="button" class="btn btn--primary btn--lg" data-buy><span>Get Complete Guide (<span data-cfg-price>$3.99</span>)</span></button>
         </div>
       </div>
     </section>
@@ -355,12 +355,19 @@
             <li><a href="#workouts">Workouts</a></li>
             <li><a href="#food-guide">Global Food Guide</a></li>
             <li><a href="#trackers">Interactive Trackers</a></li>
+            <li><a href="legal.html">Privacy, Terms &amp; Disclaimer</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
         <span>&copy; Lose Fat in 6 Months (<span data-cfg-coach>Your Coach</span>). For personal use. Please do not copy or resell.</span>
-        <span>78-page PDF &bull; One-time <span data-cfg-price>₹399</span></span>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div class="region-switch region-switch--footer" role="group" aria-label="Choose currency and region">
+            <button type="button" class="region-btn is-active" data-region-btn="usd" aria-pressed="true">US ($3.99)</button>
+            <button type="button" class="region-btn" data-region-btn="inr" aria-pressed="false">India (₹399)</button>
+          </div>
+          <span>78-page PDF &bull; One-time <span data-cfg-price>$3.99</span></span>
+        </div>
       </div>
     </div>
   </footer>
@@ -378,15 +385,15 @@
           <strong>Complete PDF Edition</strong>
           <span style="font-size: 0.84rem; color: var(--ink-soft);">18 chapters, 14 meal days, 2 workout paths, Appendices A to J</span>
         </div>
-        <div class="price nums" data-cfg-price>₹399</div>
+        <div class="price nums" data-cfg-price>$3.99</div>
       </div>
 
       <div class="modal-saved-target"></div>
 
-      <button type="button" class="btn btn--primary btn--lg" style="width: 100%;" data-modal-proceed><span>Continue to Payment (<span data-cfg-price>₹399</span>)</span></button>
+      <button type="button" class="btn btn--primary btn--lg" style="width: 100%;" data-modal-proceed><span>Continue to Payment (<span data-cfg-price>$3.99</span>)</span></button>
 
       <div class="modal-setup-note">
-        <strong>Owner setup note:</strong> No live payment link is connected yet. To start accepting real ₹399 payments immediately, paste your Stripe Payment Link, Gumroad, Lemon Squeezy, or Razorpay URL into <code>checkoutUrl</code> inside <code>config.js</code>. Once added, every Buy button on both pages opens your live checkout directly.
+        <strong>Owner setup note:</strong> No live payment link is connected yet. To start accepting real $3.99 payments immediately, paste your Stripe Payment Link, Gumroad, Lemon Squeezy, or Razorpay URL into <code>checkoutUrl</code> inside <code>config.js</code>. Once added, every Buy button on both pages opens your live checkout directly.
       </div>
     </div>
   </div>

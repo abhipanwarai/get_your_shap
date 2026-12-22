@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  const CFG = window.PRODUCT_CONFIG || { priceFormatted: "₹399", title: "Lose Fat in 6 Months", checkoutUrl: "", coachName: "Your Coach" };
+  const CFG = window.PRODUCT_CONFIG || { priceFormatted: "$3.99", title: "Lose Fat in 6 Months", checkoutUrl: "", coachName: "Your Coach" };
   const DATA = window.GUIDE_DATA || {};
   const STORAGE_KEY = "lf6m_snapshot_v1";
 
@@ -39,14 +39,77 @@
   const finePointer = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   /* ------------------------------------------------------------------------
-     1. Hydrate Price & Config Labels everywhere
+     1. Region / Currency Detection + Config Hydration
+        - US / Global (default): $3.99 USD -> Gumroad
+        - India (Asia/Kolkata):  ₹399 INR  -> SuperProfile
+        - Supports ?region=usd / ?region=inr URL param + manual toggle
      ------------------------------------------------------------------------ */
-  function hydrateConfig() {
+  const REGION_KEY = "lf6m_region_v1";
+
+  function detectInitialRegion() {
+    if (!CFG.regions) return CFG.defaultRegion || "usd";
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get("region") || "").toLowerCase();
+      if (q === "usd" || q === "inr") {
+        localStorage.setItem(REGION_KEY, q);
+        return q;
+      }
+      const saved = (localStorage.getItem(REGION_KEY) || "").toLowerCase();
+      if (saved === "usd" || saved === "inr") return saved;
+    } catch (_) {}
+
+    if (CFG.autoDetectLocation) {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") {
+          return "inr";
+        }
+      } catch (_) {}
+    }
+    return CFG.defaultRegion || "usd";
+  }
+
+  function applyRegion(code, persist) {
+    const regions = CFG.regions;
+    const region = regions && regions[code] ? regions[code] : null;
+    if (region) {
+      CFG.price = region.price;
+      CFG.currency = region.currency;
+      CFG.currencySymbol = region.currencySymbol;
+      CFG.priceFormatted = region.priceFormatted;
+      CFG.checkoutUrl = region.checkoutUrl;
+      CFG.checkoutProviderName = region.checkoutProviderName;
+      if (persist) {
+        try { localStorage.setItem(REGION_KEY, region.code); } catch (_) {}
+      }
+      document.querySelectorAll("[data-region-btn]").forEach((btn) => {
+        const active = btn.dataset.regionBtn === region.code;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+    }
+
     document.querySelectorAll("[data-cfg-price]").forEach((el) => {
       el.textContent = CFG.priceFormatted;
     });
+    document.querySelectorAll("[data-cfg-provider]").forEach((el) => {
+      el.textContent = CFG.checkoutProviderName;
+    });
     document.querySelectorAll("[data-cfg-coach]").forEach((el) => {
       el.textContent = CFG.coachName;
+    });
+
+    if (/lose fat in 6 months/i.test(document.title) && /\(\$3\.99\)|\(₹399\)/.test(document.title)) {
+      document.title = document.title.replace(/\(\$3\.99\)|\(₹399\)/, `(${CFG.priceFormatted})`);
+    }
+  }
+
+  function hydrateConfig() {
+    const initial = detectInitialRegion();
+    applyRegion(initial, false);
+    document.querySelectorAll("[data-region-btn]").forEach((btn) => {
+      btn.addEventListener("click", () => applyRegion(btn.dataset.regionBtn, true));
     });
   }
 
@@ -157,12 +220,10 @@
      ------------------------------------------------------------------------ */
   function initCheckoutModal() {
     const backdrop = document.getElementById("checkout-modal");
-    if (!backdrop) return;
-
-    const closeBtn = backdrop.querySelector(".modal-close");
-    const savedBox = backdrop.querySelector(".modal-saved-target");
-    const actionBtn = backdrop.querySelector("[data-modal-proceed]");
-    const setupNote = backdrop.querySelector(".modal-setup-note");
+    const closeBtn = backdrop ? backdrop.querySelector(".modal-close") : null;
+    const savedBox = backdrop ? backdrop.querySelector(".modal-saved-target") : null;
+    const actionBtn = backdrop ? backdrop.querySelector("[data-modal-proceed]") : null;
+    const setupNote = backdrop ? backdrop.querySelector(".modal-setup-note") : null;
     let lastTrigger = null;
 
     function openModal(trigger) {
@@ -171,6 +232,7 @@
         window.open(safeCheckout, "_blank", "noopener,noreferrer");
         return;
       }
+      if (!backdrop) return;
       lastTrigger = trigger || document.activeElement;
 
       // Carry forward user's calculated targets safely using validated numbers
@@ -198,6 +260,7 @@
     }
 
     function closeModal() {
+      if (!backdrop) return;
       backdrop.classList.remove("is-open");
       backdrop.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
@@ -212,12 +275,14 @@
     });
 
     if (closeBtn) closeBtn.addEventListener("click", closeModal);
-    backdrop.addEventListener("click", (e) => {
-      if (e.target === backdrop) closeModal();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && backdrop.classList.contains("is-open")) closeModal();
-    });
+    if (backdrop) {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && backdrop.classList.contains("is-open")) closeModal();
+      });
+    }
 
     if (actionBtn) {
       actionBtn.addEventListener("click", () => {
@@ -302,7 +367,63 @@
     const applyBtn = document.getElementById("calc-apply-btn");
 
     let sex = "women";
+    let unit = CFG.currency === "INR" ? "metric" : "imperial";
     let lastSaved = null;
+
+    const lblHeight = document.getElementById("lbl-height");
+    const lblWeight = document.getElementById("lbl-weight");
+    const lblGoal = document.getElementById("lbl-goal");
+    const lblWaist = document.getElementById("lbl-waist");
+    const elHeight = document.getElementById("c-height");
+    const elWeight = document.getElementById("c-weight");
+    const elGoal = document.getElementById("c-goal");
+    const elWaist = document.getElementById("c-waist");
+
+    function setUnitUI(nextUnit, convertValues) {
+      const prev = unit;
+      unit = nextUnit;
+      form.querySelectorAll("[data-unit]").forEach((b) => {
+        const active = b.dataset.unit === unit;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      if (unit === "imperial") {
+        if (lblHeight) lblHeight.textContent = "Height (in)";
+        if (lblWeight) lblWeight.textContent = "Current weight (lb)";
+        if (lblGoal) lblGoal.textContent = "Goal weight (lb)";
+        if (lblWaist) lblWaist.textContent = "Waist at navel (in, optional)";
+        if (elWaist) elWaist.placeholder = "e.g. 35";
+        if (convertValues && prev === "metric") {
+          elHeight.value = Math.round((Number(elHeight.value) || 165) / 2.54);
+          elWeight.value = Math.round((Number(elWeight.value) || 78) * 2.20462);
+          elGoal.value = Math.round((Number(elGoal.value) || 68) * 2.20462);
+          if (elWaist.value) elWaist.value = (Number(elWaist.value) / 2.54).toFixed(1);
+        } else if (!convertValues) {
+          elHeight.value = 65; elWeight.value = 172; elGoal.value = 150;
+        }
+      } else {
+        if (lblHeight) lblHeight.textContent = "Height (cm)";
+        if (lblWeight) lblWeight.textContent = "Current weight (kg)";
+        if (lblGoal) lblGoal.textContent = "Goal weight (kg)";
+        if (lblWaist) lblWaist.textContent = "Waist at navel (cm, optional)";
+        if (elWaist) elWaist.placeholder = "e.g. 89";
+        if (convertValues && prev === "imperial") {
+          elHeight.value = Math.round((Number(elHeight.value) || 65) * 2.54);
+          elWeight.value = Math.round((Number(elWeight.value) || 172) * 0.453592);
+          elGoal.value = Math.round((Number(elGoal.value) || 150) * 0.453592);
+          if (elWaist.value) elWaist.value = Math.round(Number(elWaist.value) * 2.54);
+        } else if (!convertValues) {
+          elHeight.value = 165; elWeight.value = 78; elGoal.value = 68;
+        }
+      }
+      compute();
+    }
+
+    form.querySelectorAll("[data-unit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.unit !== unit) setUnitUI(btn.dataset.unit, true);
+      });
+    });
 
     form.querySelectorAll("[data-sex]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -325,14 +446,19 @@
 
     function compute() {
       const age = Math.max(18, Number(document.getElementById("c-age").value) || 30);
-      const height = Math.max(120, Number(document.getElementById("c-height").value) || 165);
-      const weight = Math.max(35, Number(document.getElementById("c-weight").value) || 75);
-      const goalW = Math.max(35, Number(document.getElementById("c-goal").value) || Math.round(weight * 0.88));
-      const waist = Number(document.getElementById("c-waist")?.value) || 0;
+      const rawH = Number(elHeight.value) || (unit === "imperial" ? 65 : 165);
+      const rawW = Number(elWeight.value) || (unit === "imperial" ? 172 : 78);
+      const rawG = Number(elGoal.value) || (unit === "imperial" ? Math.round(rawW * 0.88) : Math.round(rawW * 0.88));
+      const rawWaist = Number(elWaist?.value) || 0;
+
+      // Convert cleanly to metric for Mifflin-St Jeor equation (Chapter 3, p. 14)
+      const height = Math.max(120, unit === "imperial" ? rawH * 2.54 : rawH);
+      const weight = Math.max(35, unit === "imperial" ? rawW * 0.453592 : rawW);
+      const goalW = Math.max(35, unit === "imperial" ? rawG * 0.453592 : rawG);
+      const waist = unit === "imperial" ? rawWaist * 2.54 : rawWaist;
       const mult = Number(document.getElementById("c-activity").value) || 1.375;
       const deficitPct = Number(document.getElementById("c-deficit").value) || 0.2;
 
-      // Exact Mifflin-St Jeor equation from Chapter 3, p. 14
       const bmr = Math.round((10 * weight) + (6.25 * height) - (5 * age) + (sex === "men" ? 5 : -161));
       const tdee = Math.round(bmr * mult);
       const rawTarget = Math.round((tdee * (1 - deficitPct)) / 10) * 10;
@@ -347,14 +473,22 @@
       // Illustrative 6-month loss rate (0.5 to 1% body weight per week, p. 8)
       const dailyDeficit = Math.max(tdee - target, 0);
       const weeklyKg = (dailyDeficit * 7) / 7700;
-      const sixMoLow = Math.max(2, Math.round(weeklyKg * 22));
-      const sixMoHigh = Math.max(sixMoLow + 1, Math.round(weeklyKg * 25));
+      const sixMoLowKg = Math.max(2, Math.round(weeklyKg * 22));
+      const sixMoHighKg = Math.max(sixMoLowKg + 1, Math.round(weeklyKg * 25));
 
       if (outTarget) outTarget.textContent = target.toLocaleString();
       if (outBmr) outBmr.textContent = `${bmr.toLocaleString()} kcal`;
       if (outTdee) outTdee.textContent = `${tdee.toLocaleString()} kcal`;
       if (outProtein) outProtein.textContent = `${proteinLow} to ${proteinHigh} g`;
-      if (outRange) outRange.textContent = `~${sixMoLow} to ${sixMoHigh} kg`;
+      if (outRange) {
+        if (unit === "imperial") {
+          const lbLow = Math.round(sixMoLowKg * 2.20462);
+          const lbHigh = Math.round(sixMoHighKg * 2.20462);
+          outRange.textContent = `~${lbLow} to ${lbHigh} lb`;
+        } else {
+          outRange.textContent = `~${sixMoLowKg} to ${sixMoHighKg} kg`;
+        }
+      }
       if (outPlan) {
         outPlan.textContent = "";
         const label = document.createElement("strong");
@@ -371,11 +505,11 @@
           const ratio = (waist / height).toFixed(2);
           outWhtr.textContent = `${ratio} (${Number(ratio) < 0.5 ? "under 0.5 target" : "aim below 0.5"})`;
         } else {
-          outWhtr.textContent = "Enter waist (cm)";
+          outWhtr.textContent = unit === "imperial" ? "Enter waist (in)" : "Enter waist (cm)";
         }
       }
 
-      lastSaved = { sex, age, height, weight, goalW, bmr, tdee, target, proteinLow, proteinHigh, note: matchMealAdjustment(target) };
+      lastSaved = { sex, age, height: Math.round(height), weight: Math.round(weight), goalW: Math.round(goalW), bmr, tdee, target, proteinLow, proteinHigh, note: matchMealAdjustment(target) };
     }
 
     form.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", compute));
@@ -397,7 +531,7 @@
       });
     }
 
-    compute();
+    setUnitUI(unit, false);
   }
 
   /* ------------------------------------------------------------------------
